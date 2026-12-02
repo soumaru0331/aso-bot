@@ -1,298 +1,371 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>aso bot - Discord 遊ぶ募集Bot</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
-      background: #1e1f22;
-      color: #dbdee1;
-      line-height: 1.7;
-    }
-    a { color: #5865f2; }
-    a:hover { text-decoration: underline; }
-    code {
-      background: #111214;
-      color: #5865f2;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-family: 'Consolas', monospace;
-      font-size: 0.9em;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>aso bot — 今夜あそぶ人を集める Discord Bot</title>
+<meta name="description" content="/recruit で「一緒に遊ぶ人」を募集する Discord Bot。参加はボタンで、開始前に DM、時間になったらメンションで集合。ルール同意・ロール配布・お知らせパネルも。無料。">
+<meta property="og:title" content="aso bot — 今夜あそぶ人を集める Discord Bot">
+<meta property="og:description" content="募集はコマンド1つ。参加はボタン。時間になったら呼んでくれる。">
+<meta property="og:image" content="https://soumaru0331.github.io/aso-bot/images/recruit_card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 題材: 夕方に「何時から遊ぶ？」と声をかけて、時間になったら集まる。
+   主役の色 = 集合のオレンジ。補助 = Bot のボタンの色(参加の緑・遅れの青紫・辞退の赤)。地 = 夜に向かう前の明るい紙。 */
+:root{
+  --paper:#FFF8F0; --sheet:#FFFFFF; --ink:#1B1A22; --sub:#5E5A66; --faint:#A39FAA; --rule:#EFE4D6;
+  --call:#FF6B1A; --call-deep:#E0520A; --call-pale:#FFE6D4;
+  --join:#23A55A; --late:#5865F2; --sub-btn:#4E5058; --decline:#DA373C;
+  --night:#1E1F2A; --night-card:#2B2D31; --night-text:#DBDEE1;
+  --display:'Dela Gothic One','Hiragino Sans',sans-serif;
+  --body:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 var(--body);overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--call);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(5vw,18px,env(safe-area-inset-left));padding-right:max(5vw,18px,env(safe-area-inset-right))}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.25;margin:0;letter-spacing:.01em;word-break:keep-all;overflow-wrap:anywhere}
+h3{margin:0;font-weight:900;line-height:1.4}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:#F4EBDF;border-radius:6px;padding:2px 7px;white-space:nowrap}
 
-    /* Hero */
-    .hero {
-      background: linear-gradient(135deg, #23272a 0%, #2c2f33 100%);
-      text-align: center;
-      padding: 80px 20px 60px;
-      border-bottom: 1px solid #3f4147;
-    }
-    .hero h1 { font-size: 3rem; color: #fff; margin-bottom: 12px; }
-    .hero p { font-size: 1.15rem; color: #b9bbbe; max-width: 520px; margin: 0 auto 32px; }
-    .btn {
-      display: inline-block;
-      background: #5865f2;
-      color: #fff;
-      padding: 14px 40px;
-      border-radius: 8px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      transition: background 0.2s;
-    }
-    .btn:hover { background: #4752c4; text-decoration: none; }
+/* ヘッダー */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:20px var(--display);text-decoration:none}
+.logo i{width:28px;height:28px;border-radius:9px;background:var(--call);position:relative;display:block}
+.logo i::after{content:"";position:absolute;inset:7px 6px 7px 6px;border-radius:50%;border:3px solid #fff;border-right-color:transparent;transform:rotate(-45deg)}
+.top nav{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.top nav a{text-decoration:none;color:var(--sub)}
+.top nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;font:700 16px var(--body);text-decoration:none;white-space:nowrap;border:0;cursor:pointer}
+.btn-call{background:var(--call);color:#fff;box-shadow:0 6px 0 var(--call-deep)}
+.btn-call:hover{transform:translateY(1px);box-shadow:0 5px 0 var(--call-deep)}
+.btn-call:active{transform:translateY(5px);box-shadow:0 1px 0 var(--call-deep)}
+.btn-line{border:2px solid var(--ink);color:var(--ink);background:transparent}
+.btn-sm{min-height:40px;padding:0 18px;font-size:14px;box-shadow:0 4px 0 var(--call-deep)}
+@media (max-width:760px){.top nav{display:none}.top .btn-sm{margin-left:auto}}
 
-    /* Wrapper */
-    .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+/* ファーストビュー */
+.hero{padding-block:clamp(36px,6vw,76px) clamp(48px,7vw,96px)}
+.hero .wrap{display:grid;gap:44px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media (min-width:960px){.hero .wrap{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(36px,5.4vw,64px);word-break:keep-all}
+.hero h1 em{font-style:normal;color:var(--call)}
+.lead{font-size:clamp(16px,1.6vw,18px);color:var(--sub);margin:22px 0 30px;max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}
+.facts li{font-size:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:999px;padding:4px 14px}
 
-    /* Section title */
-    .section-title {
-      font-size: 1.7rem;
-      color: #fff;
-      margin: 60px 0 28px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #5865f2;
-    }
+/* 絵: 一晩の流れ。左に時刻、右に Discord の画面で起きること */
+.evening{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr);gap:0 34px}
+.evening::before{content:"";position:absolute;left:85.5px;top:14px;bottom:30px;width:3px;border-radius:3px;background:linear-gradient(var(--rule),var(--call))}
+.tick{font:17px/1 var(--display);text-align:right;padding-top:6px;position:relative;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tick::after{content:"";position:absolute;right:-23.5px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--paper);border:3px solid var(--call);box-sizing:border-box}
+@media (max-width:480px){.evening{grid-template-columns:58px minmax(0,1fr);gap:0 26px}.evening::before{left:69.5px}.tick{font-size:14px}.tick::after{right:-19.5px}.sample{margin-left:84px}}
+.tick.now{color:var(--call)}
+.tick.now::after{background:var(--call)}
+.ev{padding-bottom:18px}
+.ev small{display:block;font-size:13px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.card{background:var(--night-card);color:var(--night-text);border-radius:10px;padding:12px 14px 12px 18px;position:relative;font-size:14px;line-height:1.6;box-shadow:0 14px 30px -18px #0008}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:10px 0 0 10px;background:var(--call)}
+.card b{color:#fff}
+.card .t{font-weight:900;color:#fff;font-size:15px;margin-bottom:6px}
+.slots{display:flex;gap:6px;margin:8px 0 2px}
+.slots span{width:30px;height:30px;border-radius:50%;border:2px dashed #5C5E66}
+.slots span.on{border:0;background:var(--c,#F0B232)}
+.dbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dbtns span{font-size:12px;font-weight:700;color:#fff;border-radius:4px;padding:4px 9px}
+.dm{background:#fff;color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 24px -18px #0006}
+.dm i{width:28px;height:28px;border-radius:50%;background:var(--call);flex:none}
+.mention{background:#3A3524;color:var(--night-text);border-left:4px solid #F0B232;border-radius:6px;padding:10px 14px;font-size:14px}
+.mention b{white-space:nowrap;background:#5865F24D;color:#C9CDFB;border-radius:3px;padding:0 3px;font-weight:700}
+.sample{font-size:12px;color:var(--faint);margin-left:104px}
 
-    /* Feature grid */
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .feature {
-      background: #2b2d31;
-      border: 1px solid #3f4147;
-      border-radius: 12px;
-      padding: 22px;
-    }
-    .feature .icon { font-size: 1.8rem; margin-bottom: 10px; }
-    .feature h3 { color: #fff; margin-bottom: 6px; font-size: 1rem; }
-    .feature p { color: #b9bbbe; font-size: 0.88rem; }
+/* セクション共通 */
+section{padding-block:clamp(52px,7vw,100px)}
+.head{display:grid;gap:10px;margin-bottom:38px;max-width:40em}
+.head h2{font-size:clamp(26px,3.6vw,40px)}
+.head p{margin:0;color:var(--sub)}
+.band{background:var(--sheet);border-block:1px solid var(--rule)}
+.dark{background:var(--night);color:var(--night-text)}
+.dark .head p{color:#A9ABB3}
+.dark code{background:#111214;color:#C9CDFB}
 
-    /* Step */
-    .step {
-      background: #2b2d31;
-      border: 1px solid #3f4147;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 24px;
-    }
-    .step-header {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 22px 24px 16px;
-    }
-    .step-num {
-      min-width: 36px; height: 36px;
-      background: #5865f2;
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 1rem; color: #fff;
-      flex-shrink: 0;
-    }
-    .step-header h3 { color: #fff; font-size: 1.05rem; }
-    .step-body { padding: 0 24px 22px; }
-    .step-body p { color: #b9bbbe; font-size: 0.92rem; margin-bottom: 16px; }
-    .step-body img {
-      width: 100%;
-      max-width: 540px;
-      border-radius: 10px;
-      border: 1px solid #3f4147;
-      display: block;
-    }
+/* 5つのボタン */
+.answers{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+@media (min-width:960px){.answers{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.answers div{border-radius:16px;padding:18px 18px 20px;background:var(--paper);border:1px solid var(--rule)}
+.answers .b{display:inline-block;color:#fff;font-weight:900;border-radius:6px;padding:6px 14px;font-size:15px;margin-bottom:10px}
+.answers p{margin:0;color:var(--sub);font-size:15px}
 
-    /* Commands */
-    .cmd-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 60px; }
-    .cmd {
-      background: #2b2d31;
-      border: 1px solid #3f4147;
-      border-radius: 10px;
-      padding: 18px 22px;
-    }
-    .cmd code { font-size: 1rem; }
-    .cmd p { color: #b9bbbe; font-size: 0.9rem; margin-top: 6px; }
+/* 作り方 */
+.make{list-style:none;margin:0;padding:0;display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.make li{display:grid;grid-template-rows:auto 1fr;gap:14px}
+.shot{background:#313338;border-radius:14px;padding:14px;display:grid;place-items:center;min-height:250px}
+.shot img{border-radius:8px;max-height:300px;width:auto}
+.make h3{font-size:18px;display:flex;gap:10px;align-items:baseline}
+.make h3 span{font:16px var(--display);color:var(--call)}
+.make p{margin:4px 0 0;color:var(--sub);font-size:15px}
 
-    /* Footer */
-    footer {
-      text-align: center;
-      padding: 28px 20px;
-      border-top: 1px solid #3f4147;
-      color: #72767d;
-      font-size: 0.85rem;
-    }
-  </style>
+/* 呼び出し */
+.callgrid{display:grid;gap:40px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media (min-width:900px){.callgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.timing{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 10px}
+.timing span{border:2px solid #4E5058;border-radius:999px;padding:4px 16px;font-weight:700;font-variant-numeric:tabular-nums}
+.timing span.on{border-color:var(--call);background:var(--call);color:#fff}
+.callgrid .shot{background:#2B2D31}
+.callgrid ul{margin:16px 0 0;padding-left:1.2em;color:#A9ABB3}
+
+/* パネル */
+.panels{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.panels article{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:20px}
+.pv{background:var(--night-card);color:var(--night-text);border-radius:10px;padding:12px 14px 12px 18px;position:relative;font-size:13px;margin-bottom:16px;min-height:132px}
+.pv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:10px 0 0 10px;background:var(--c)}
+.pv b{color:#fff;display:block;font-size:14px;margin-bottom:4px}
+.pv .dbtns span{background:#4E5058}
+.panels h3{font-size:18px}
+.panels h3 code{font-size:15px}
+.panels p{margin:6px 0 0;color:var(--sub);font-size:15px}
+
+/* コマンド表 */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:700}
+td:first-child{white-space:nowrap}
+td small{display:block;color:var(--sub)}
+
+/* 導入の注意 */
+.setup{display:grid;gap:30px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.roles{background:var(--night-card);border-radius:14px;padding:16px;color:var(--night-text);font-size:14px}
+.roles div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px}
+.roles i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.roles .me{background:#ffffff14;font-weight:700;color:#fff}
+.roles .arrow{color:var(--call);font-weight:900;font-size:13px;padding:2px 10px}
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:20px var(--display);color:var(--call)}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 16px;color:var(--sub)}
+
+/* 最後の呼びかけ */
+.last{background:var(--call);color:#fff;text-align:left}
+.last .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.last h2{font-size:clamp(26px,3.6vw,40px)}
+.last .btn{background:#fff;color:var(--call-deep);box-shadow:0 6px 0 #0002}
+
+footer{padding-block:30px calc(30px + env(safe-area-inset-bottom));font-size:14px;color:var(--sub)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+</style>
 </head>
 <body>
 
-<!-- Hero -->
-<div class="hero">
-  <h1>🎮 aso bot</h1>
-  <p>Discordでゲームの仲間を簡単に集めよう。<br>スラッシュコマンド一つで募集を作成・管理できます。</p>
-  <a class="btn" href="https://discord.com/oauth2/authorize?client_id=1502300035210149979&permissions=1342261248&scope=bot%20applications.commands" target="_blank">
-    サーバーに追加する
-  </a>
-</div>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><i aria-hidden="true"></i>aso bot</a>
+    <nav aria-label="ページ内">
+      <a href="#recruit">募集</a>
+      <a href="#panels">パネル</a>
+      <a href="#commands">コマンド</a>
+      <a href="#setup">導入</a>
+      <a href="https://github.com/soumaru0331/aso-bot">GitHub</a>
+    </nav>
+    <a class="btn btn-call btn-sm" href="https://discord.com/oauth2/authorize?client_id=1502300035210149979&amp;permissions=1342261248&amp;scope=bot%20applications.commands">サーバーに追加</a>
+  </div>
+</header>
 
-<div class="wrap">
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>今夜あそぶ人、<br><em>集まれ。</em></h1>
+      <p class="lead">「何時から遊ぶ？」を Discord で。<code>/recruit</code> で募集を出せば、みんなはボタンで返事するだけ。開始前に DM、時間になったらメンションで呼んでくれます。</p>
+      <div class="cta">
+        <a class="btn btn-call" href="https://discord.com/oauth2/authorize?client_id=1502300035210149979&amp;permissions=1342261248&amp;scope=bot%20applications.commands">サーバーに追加する</a>
+        <a class="btn btn-line" href="#recruit">使い方を見る</a>
+      </div>
+      <ul class="facts" aria-label="特徴">
+        <li>無料</li><li>複数のサーバーで使える</li><li>コマンドは5つだけ</li>
+      </ul>
+    </div>
 
-  <!-- Features -->
-  <h2 class="section-title">✨ 機能</h2>
-  <div class="features">
-    <div class="feature">
-      <div class="icon">📋</div>
-      <h3>簡単募集作成</h3>
-      <p><code>/recruit</code> でゲーム名・人数・日時をその場で設定して投稿。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">🔘</div>
-      <h3>ボタンで参加管理</h3>
-      <p>参加・補欠・遅れて参加・途中のみ・辞退をボタン操作で完結。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">⏰</div>
-      <h3>DM通知</h3>
-      <p>開始前に自動でDM通知。タイミングは <code>/notify</code> で各自カスタマイズ。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">📣</div>
-      <h3>開始メンション</h3>
-      <p>時間になったらチャンネルで参加者全員をメンション。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">🔒</div>
-      <h3>ロール制限</h3>
-      <p>特定ロールのメンバーだけに限定した募集を作成できます。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">🚫</div>
-      <h3>辞退期限</h3>
-      <p>「開始30分前まで辞退可能」のような辞退期限を設定可能。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">📜</div>
-      <h3>ルール同意パネル</h3>
-      <p><code>/rulespanel</code> でルールを表示し、同意ボタンを押した人にロールを自動付与。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">🎭</div>
-      <h3>ロール選択パネル</h3>
-      <p><code>/rolepanel</code> でボタン式のロール配布パネルを作成。最大20ロール、もう一度押すと解除。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">📢</div>
-      <h3>お知らせパネル</h3>
-      <p><code>/panel</code> で色付きのお知らせパネルを作成。あとから内容の編集も可能。</p>
-    </div>
-    <div class="feature">
-      <div class="icon">✏️</div>
-      <h3>パネル編集・削除</h3>
-      <p>すべてのパネルに編集・削除ボタン付き。管理者はいつでも内容を書き換えられます。</p>
+    <div aria-label="使っている様子の表示例: 18時に募集、10分前にDM、18時30分に集合メンション">
+      <div class="evening">
+        <div class="tick">18:00</div>
+        <div class="ev">
+          <small>募集を出す</small>
+          <div class="card">
+            <div class="t">APEX 募集</div>
+            開始 <b>今日 18:30</b> ・ 参加 <b>3 / 3</b> ・ 辞退は開始10分前まで
+            <div class="slots" aria-hidden="true"><span class="on" style="--c:#F0B232"></span><span class="on" style="--c:#57C7E3"></span><span class="on" style="--c:#EB6FA0"></span></div>
+            <div class="dbtns" aria-hidden="true"><span style="background:var(--join)">参加</span><span style="background:var(--sub-btn)">補欠</span><span style="background:var(--late)">遅れて参加</span><span style="background:var(--late)">途中のみ</span><span style="background:var(--decline)">辞退</span></div>
+          </div>
+        </div>
+        <div class="tick">18:20</div>
+        <div class="ev">
+          <small>開始10分前に参加者へ DM</small>
+          <div class="dm"><i aria-hidden="true"></i><span><b>APEX</b> はあと10分で始まります</span></div>
+        </div>
+        <div class="tick now">18:30</div>
+        <div class="ev">
+          <small>時間になったらチャンネルで集合</small>
+          <div class="mention">APEX の時間になりました！ <b>@あや</b> <b>@けん</b> <b>@みさ</b></div>
+        </div>
+      </div>
+      <p class="sample">表示例</p>
     </div>
   </div>
+</section>
 
-  <!-- How to use -->
-  <h2 class="section-title">📖 使い方</h2>
-
-  <div class="step">
-    <div class="step-header">
-      <div class="step-num">1</div>
-      <h3>サーバーに Bot を追加</h3>
+<section class="band" id="recruit">
+  <div class="wrap">
+    <div class="head">
+      <h2>返事はボタン5つ</h2>
+      <p>募集カードのボタンを押すだけ。「行けるけど遅れる」「最初だけ」も伝えられるので、何人そろうかが一目でわかります。</p>
     </div>
-    <div class="step-body">
-      <p>上の「サーバーに追加する」ボタンからBotを招待します。ロールパネル機能を使うため「ロールの管理」権限を含みます。導入後、サーバー設定 → ロールで <strong>aso bot</strong> のロールを配布したいロールより上に移動してください。</p>
+    <div class="answers">
+      <div><span class="b" style="background:var(--join)">参加</span><p>参加者に入ります。人数がいっぱいなら押せません。</p></div>
+      <div><span class="b" style="background:var(--sub-btn)">補欠</span><p>空きが出たら入りたいときに。</p></div>
+      <div><span class="b" style="background:var(--late)">遅れて参加</span><p>途中から合流します。</p></div>
+      <div><span class="b" style="background:var(--late)">途中のみ</span><p>最初だけ・少しだけ参加します。</p></div>
+      <div><span class="b" style="background:var(--decline)">辞退</span><p>やめるとき。辞退期限を決めておくこともできます。</p></div>
     </div>
   </div>
+</section>
 
-  <div class="step">
-    <div class="step-header">
-      <div class="step-num">2</div>
-      <h3><code>/recruit</code> で募集情報を入力</h3>
+<section>
+  <div class="wrap">
+    <div class="head">
+      <h2>募集を作るのは<wbr>30秒</h2>
+      <p><code>/recruit</code> と打つと、入力画面が順番に出てきます。</p>
     </div>
-    <div class="step-body">
-      <p>ゲーム名・最大人数・辞退期限を入力して送信します。最大人数と辞退期限は空欄でもOKです。</p>
-      <img src="images/modal.png" alt="募集作成モーダル">
+    <ol class="make">
+      <li>
+        <div class="shot"><img src="images/modal.png" alt="募集作成の入力画面: ゲーム名・最大人数・辞退期限" width="484" height="502" loading="lazy"></div>
+        <div><h3><span>1</span>ゲームと人数</h3><p>ゲーム名・最大人数・辞退期限を入力。人数と辞退期限は空欄でも大丈夫です。</p></div>
+      </li>
+      <li>
+        <div class="shot"><img src="images/datetime_select.png" alt="開始日時を日付・時・分のリストから選ぶ画面" width="519" height="279" loading="lazy"></div>
+        <div><h3><span>2</span>開始時刻</h3><p>日付・時・分をリストから選びます。</p></div>
+      </li>
+      <li>
+        <div class="shot"><img src="images/role_select.png" alt="参加できるロールと通知するロールを選ぶ画面" width="497" height="225" loading="lazy"></div>
+        <div><h3><span>3</span>だれに声をかける？</h3><p>参加できるロールの限定と、募集を知らせるロールを選べます(どちらも任意)。「確定」で投稿されます。</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap callgrid">
+    <div>
+      <div class="head" style="margin-bottom:0">
+        <h2>時間になったら<wbr>呼んでくれる</h2>
+        <p>開始前に参加者へ DM でお知らせ。開始時刻になると、チャンネルで参加者全員にメンションして集合をかけます。</p>
+      </div>
+      <div class="timing" aria-label="DMのタイミングの選択肢"><span>5分前</span><span class="on">10分前</span><span>15分前</span><span>30分前</span><span>60分前</span><span>オフ</span></div>
+      <p style="margin:0;color:#A9ABB3;font-size:15px">DM のタイミングは <code>/notify</code> で一人ずつ変えられます(最初は10分前)。</p>
+      <ul>
+        <li>Bot が再起動しても、募集のボタンと予定した通知は消えません</li>
+        <li>DM を受け取らない設定の人には、エラーにならずに飛ばします</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="images/recruit_card.png" alt="実際の募集カードと、開始時刻のメンション" width="583" height="479" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band" id="panels">
+  <div class="wrap">
+    <div class="head">
+      <h2>サーバー運営の<wbr>パネルも</h2>
+      <p>募集のほかに、よく使う3種類のパネルを作れます。どれもあとから編集・削除できます。</p>
+    </div>
+    <div class="panels">
+      <article>
+        <div class="pv" style="--c:#23A55A" aria-hidden="true"><b>サーバーのルール</b>1. 仲良く遊ぼう<br>2. 晒し・暴言は禁止<div class="dbtns"><span style="background:var(--join)">同意する</span></div></div>
+        <h3><code>/rulespanel</code> ルール同意</h3>
+        <p>ルールを表示して、「同意する」を押した人にロールを付けます。もう一度押すと外れます。</p>
+      </article>
+      <article>
+        <div class="pv" style="--c:#5865F2" aria-hidden="true"><b>好きなゲームを選んでね</b>押すとロールが付きます<div class="dbtns"><span>APEX</span><span>VALORANT</span><span>Overwatch</span><span>マイクラ</span></div></div>
+        <h3><code>/rolepanel</code> ロール配布</h3>
+        <p>ボタンでロールを自由に付け外し。1つのパネルに最大20ロールまで。</p>
+      </article>
+      <article>
+        <div class="pv" style="--c:#FF6B1A" aria-hidden="true"><b>今週のイベント</b>土曜 21:00 からカスタムマッチ！<br>参加は #募集 から</div>
+        <h3><code>/panel</code> お知らせ</h3>
+        <p>色付きのお知らせ。だれでも作れて、作った本人と管理者があとから書き換えられます。</p>
+      </article>
     </div>
   </div>
+</section>
 
-  <div class="step">
-    <div class="step-header">
-      <div class="step-num">3</div>
-      <h3>開始日時を選択</h3>
-    </div>
-    <div class="step-body">
-      <p>ドロップダウンで日付・時・分を選択して「次へ」を押します。</p>
-      <img src="images/datetime_select.png" alt="日時選択画面">
+<section id="commands">
+  <div class="wrap">
+    <div class="head"><h2>コマンドは5つ</h2></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">コマンド</th><th scope="col">できること</th><th scope="col">使える人</th></tr></thead>
+        <tbody>
+          <tr><td><code>/recruit</code></td><td>遊ぶメンバーを募集。ゲーム名・人数・辞退期限・開始日時・参加ロールを決めて募集カードを投稿<small>募集の削除は作った本人と管理者</small></td><td>だれでも</td></tr>
+          <tr><td><code>/notify</code></td><td>開始前の DM のタイミングを自分用に設定(5・10・15・30・60分前、オフ)</td><td>だれでも</td></tr>
+          <tr><td><code>/panel</code></td><td>色付きのお知らせパネルを作成</td><td>だれでも</td></tr>
+          <tr><td><code>/rulespanel</code></td><td>ルール同意パネルを作成。同意した人にロールを付ける</td><td>ロールの管理権限</td></tr>
+          <tr><td><code>/rolepanel</code></td><td>ボタン式のロール配布パネルを作成(最大20ロール)</td><td>ロールの管理権限</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
+</section>
 
-  <div class="step">
-    <div class="step-header">
-      <div class="step-num">4</div>
-      <h3>ロール・メンションを選択（任意）</h3>
+<section class="band" id="setup">
+  <div class="wrap setup">
+    <div>
+      <div class="head">
+        <h2>導入のとき<wbr>1つだけ</h2>
+        <p>ロールを配るパネルを使う場合は、サーバー設定 →「ロール」で <b>aso bot</b> のロールを、配りたいロールより<b>上</b>に動かしてください。Discord の仕様で、Bot は自分より下のロールしか付けられません。</p>
+      </div>
+      <div class="roles" aria-label="ロールの並び順の例">
+        <div><i style="--c:#F23F43"></i>管理者</div>
+        <div class="me"><i style="--c:#FF6B1A"></i>aso bot</div>
+        <div class="arrow">↓ ここより下のロールを配れます</div>
+        <div><i style="--c:#23A55A"></i>ルール同意済み</div>
+        <div><i style="--c:#5865F2"></i>APEX</div>
+        <div><i style="--c:#EB459E"></i>VALORANT</div>
+      </div>
     </div>
-    <div class="step-body">
-      <p>参加を特定ロールに限定したい場合と、募集投稿時にメンションするロールをここで選択。「確定」を押すと募集が投稿されます。</p>
-      <img src="images/role_select.png" alt="ロール選択画面">
+    <div class="faq">
+      <details open><summary>ロールが付かない</summary><p>① Bot に「ロールの管理」権限があるか、② aso bot のロールが配りたいロールより上にあるか、を確認してください。</p></details>
+      <details><summary>パネルを書き換えたい・消したい</summary><p>パネルの下にある編集ボタン・削除ボタンから。現在の内容が入った状態で入力画面が開きます。操作できるのは作った本人と、サーバーの管理権限(管理者・サーバー管理・ロールの管理)を持つ人です。</p></details>
+      <details><summary>DM が届かない</summary><p>サーバーメンバーからの DM を受け取らない設定になっていると届きません。開始時刻のメンションは届きます。<code>/notify</code> でオフにしていないかも確認してください。</p></details>
+      <details><summary>お金はかかる？</summary><p>無料です。複数のサーバーで使えます。</p></details>
     </div>
   </div>
+</section>
 
-  <div class="step">
-    <div class="step-header">
-      <div class="step-num">5</div>
-      <h3>メンバーがボタンで参加・開始時刻にメンション</h3>
-    </div>
-    <div class="step-body">
-      <p>投稿された募集カードのボタンから参加・辞退が可能。時間になると参加者全員がメンションされます。</p>
-      <img src="images/recruit_card.png" alt="募集カードと開始メンション">
-    </div>
+<section class="last">
+  <div class="wrap">
+    <h2>今夜の募集、<wbr>出してみよう。</h2>
+    <a class="btn" href="https://discord.com/oauth2/authorize?client_id=1502300035210149979&amp;permissions=1342261248&amp;scope=bot%20applications.commands">サーバーに追加する</a>
   </div>
-
-  <!-- Commands -->
-  <h2 class="section-title">💬 コマンド一覧</h2>
-  <div class="cmd-list">
-    <div class="cmd">
-      <code>/recruit</code>
-      <p>遊ぶメンバーを募集します。ゲーム名・最大人数・辞退期限・開始日時・参加ロールを設定して募集カードを投稿。</p>
-    </div>
-    <div class="cmd">
-      <code>/notify [タイミング]</code>
-      <p>開始前のDM通知タイミングを個人設定します。5分前・10分前（デフォルト）・15分前・30分前・60分前・オフから選択。</p>
-    </div>
-    <div class="cmd">
-      <code>/rulespanel</code>
-      <p>ルール同意パネルを作成します（要：ロールの管理権限）。タイトル・ルール本文・ボタン文言を入力し、色と付与ロールを選択。同意ボタンを押したメンバーにロールが付与されます（もう一度押すと解除）。</p>
-    </div>
-    <div class="cmd">
-      <code>/rolepanel</code>
-      <p>ボタン式ロール配布パネルを作成します（要：ロールの管理権限）。タイトル・説明を入力し、色と最大20個のロールを選択。メンバーはボタンで自由にロールを付け外しできます。</p>
-    </div>
-    <div class="cmd">
-      <code>/panel</code>
-      <p>色付きのお知らせパネルを作成します（誰でも使用可）。タイトル・本文を入力して色を選ぶだけ。編集・削除は作成した本人と管理者ができます。</p>
-    </div>
-  </div>
-
-  <!-- Panel edit -->
-  <h2 class="section-title">✏️ パネルの編集・削除</h2>
-  <div class="cmd-list">
-    <div class="cmd">
-      <code>✏️ 編集</code>
-      <p>パネル下部の編集ボタンを押すと、現在の内容が入力された状態でフォームが開きます。タイトル・本文（ルールパネルはボタン文言も）を書き換えて送信すると、その場でパネルが更新されます。</p>
-    </div>
-    <div class="cmd">
-      <code>🗑 パネル削除</code>
-      <p>パネルごと削除します。編集・削除とも「ロールの管理」権限を持つメンバーのみ操作できます。</p>
-    </div>
-    <div class="cmd">
-      <code>⚠️ ロールが付与できないとき</code>
-      <p>①Botに「ロールの管理」権限があるか、②サーバー設定 → ロールで aso bot のロールが配布対象ロールより<strong>上</strong>にあるか確認してください。</p>
-    </div>
-  </div>
-
-</div><!-- /wrap -->
+</section>
+</main>
 
 <footer>
-  <p>aso bot &copy; 2026 &nbsp;|&nbsp; <a href="https://github.com/soumaru0331/aso-bot" target="_blank">GitHub</a></p>
+  <div class="wrap">
+    <span>aso bot © 2026 ・ Discord とは関係のない個人制作の Bot です</span>
+    <span><a href="https://github.com/soumaru0331/aso-bot">GitHub</a> ・ 作った人: <a href="https://esu-lab.waiwai-server.workers.dev/works/aso-bot/">esu.lab</a></span>
+  </div>
 </footer>
 
 </body>
